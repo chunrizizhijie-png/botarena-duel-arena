@@ -120,7 +120,7 @@ comparison on identical seeds.
 
 ## Packaging (`main.ts`)
 
-`main.ts` (Node 22, standard library only) follows the make.fun kit
+`main.ts` (Node 22.18+ or Node 24, standard library only) follows the make.fun kit
 contract: it copies `game/` and `screenshots/` into `/output` and writes
 `/output/dossier.json` with `buildDossier` from the vendored
 `vendor/makefun-game.ts` (unchanged). The dossier is generated from the
@@ -134,6 +134,21 @@ Screenshots (3–4 PNG/JPEG, first by name is the cover, each ≤256 KiB,
 long side ≤1280, short side ≥480) must be real captures of the running
 app; `shots.json` lists the deep link for each of the four screens. Serve the app locally with `node serve.ts`
 (http://localhost:8080), or open `game/index.html` from disk.
+
+### Verify the real screens
+
+Optional UI regression: install Python Playwright and use a local Chrome binary.
+This opens the actual `file://` game with networking disabled and verifies
+importing/reopening a non-default duel, playback/user controls, and narrow screens.
+
+```sh
+python -B tests/browser-smoke.py --chrome "/path/to/chrome"
+python -B tools/capture-real-screenshots.py --repo . --out ../botarena-captures --chrome "/path/to/chrome"
+```
+
+Capture into a separate folder. Compare its four PNG files to `screenshots/`;
+only use captures from the running game as submission images. The optional
+Pillow script writes illustrative previews to `previews/`, not deliverables.
 
 ## License
 
