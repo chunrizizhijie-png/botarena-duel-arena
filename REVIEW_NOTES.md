@@ -18,7 +18,7 @@ No changes were made to main or the competition submission.
 - Separate engine stress audit: 100 comparisons over 5 seeds and 20 ordered version pairs, covering 18,000 rounds; the complete difference sets matched independent paired replays.
 - Chrome: all four required views opened offline; no network dependency or JS page errors; the genuine version screenshot shows 94 changes. Capture records are committed.
 - Official requirement comparison: make.fun BotArena bounty (see README link), including local Chrome/offline, both seats, four deterministic bots, matching opponents/seeds, and screenshot limits.
-- Exact organizer judge/Node 22 run not executed; no claim of prize, rank, or submission. Before merging, reproduce with the organizer's Node 22.18+ image, run the two test files, and rerun screenshot capture if UI changes.
+- Independent Linux Node 22.18.0 final ref e280d96 retest: both test suites passed with zero failures, including dossier, source and screenshot byte comparisons. Organizer judging itself was not executed; no claim of prize, rank, or submission. Before merging, reproduce with the organizer's Node 22.18+ image, run the two test files, and rerun screenshot capture if UI changes.
 
 ## Muse next steps
 
