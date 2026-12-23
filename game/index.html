@@ -59,7 +59,7 @@
   p,li{line-height:1.6;color:#d8dcf7}
   .small{font-size:13.5px;color:var(--muted)}
   .diff-up{color:var(--good);font-weight:700}.diff-down{color:var(--bad);font-weight:700}
-  @media(max-width:720px){.versus{grid-template-columns:1fr}.vs{text-align:center}main,header,nav{padding-left:16px;padding-right:16px}}
+  @media(max-width:720px){.versus{grid-template-columns:1fr}.vs{text-align:center}main,header,nav{padding-left:16px;padding-right:16px}.meta b{font-size:22px;word-break:break-all}.meta.huge b{font-size:30px}table{display:block;overflow-x:auto}}
 </style>
 </head>
 <body>
@@ -342,6 +342,9 @@ function myBot(state) {
   }
   function replayLoad(log, step) {
     replay.log = log; replay.step = step || 0;
+    $('replay-seed').value = log.seed;
+    if ([...$('replay-a').options].some(function (o) { return o.value === log.botA; })) $('replay-a').value = log.botA;
+    if ([...$('replay-b').options].some(function (o) { return o.value === log.botB; })) $('replay-b').value = log.botB;
     $('replay-seed-show').textContent = log.seed;
     $('replay-hash').textContent = log.hash;
     $('replay-result').textContent = resultText(log);
