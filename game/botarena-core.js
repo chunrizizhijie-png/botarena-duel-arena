@@ -355,9 +355,8 @@
           var xBid = xRound.bids[versionXId], yBid = yRound.bids[versionYId];
           var xProfit = xo === 'won' ? xRound.profit : 0;
           var yProfit = yo === 'won' ? yRound.profit : 0;
-          // "Result changed" = outcome or banked profit changed,
-          // not merely a different losing bid.
-          if (xo !== yo || xProfit !== yProfit) {
+          // Include changed bids even when both versions lost the order.
+          if (xo !== yo || xProfit !== yProfit || xBid !== yBid) {
             changedOrders.push({
               opponent: xr.opponent, leg: legIdx + 1, index: rIdx,
               order: xRound.order,

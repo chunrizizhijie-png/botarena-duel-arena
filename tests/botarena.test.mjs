@@ -156,9 +156,27 @@ check('version comparison: same opponents, same seeds, changed orders listed', (
     assert.ok(opponents.includes(c.opponent));
     assert.ok(c.leg === 1 || c.leg === 2);
     assert.ok(c.index >= 0 && c.index < 30);
-    assert.ok(c.xOutcome !== c.yOutcome || c.xProfit !== c.yProfit,
-      'listed orders are ones whose result (outcome/profit) changed');
+    assert.ok(c.xOutcome !== c.yOutcome || c.xProfit !== c.yProfit || c.xBid !== c.yBid,
+      'listed orders are ones whose bid, outcome or profit changed');
   }
+  // Compare each of the 180 orders independently, including losing bids.
+  const expected = [];
+  for (const opponent of opponents) {
+    const seed = 'versions-1:vs-' + opponent;
+    const x = BA.playDuel(seed, 'taktik-1', opponent);
+    const y = BA.playDuel(seed, 'taktik-2', opponent);
+    x.legs.forEach((leg, li) => leg.rounds.forEach((xr, ri) => {
+      const yr = y.legs[li].rounds[ri];
+      const xo = xr.winner == null ? 'none' : xr.winner === 'taktik-1' ? 'won' : 'lost';
+      const yo = yr.winner == null ? 'none' : yr.winner === 'taktik-2' ? 'won' : 'lost';
+      if (xo !== yo || (xo === 'won' ? xr.profit : 0) !== (yo === 'won' ? yr.profit : 0) || xr.bids['taktik-1'] !== yr.bids['taktik-2']) {
+        expected.push([opponent, li + 1, ri]);
+      }
+    }));
+  }
+  assert.deepEqual(cmp.changedOrders.map(c => [c.opponent,c.leg,c.index]), expected);
+  assert.equal(cmp.changedOrders.length, 94);
+  assert.ok(cmp.changedOrders.some(c => c.opponent === 'sprint' && c.leg === 1 && c.index === 0 && c.xBid === 23 && c.yBid === 20 && c.xOutcome === 'lost' && c.yOutcome === 'lost'));
   const again = BA.compareVersions('versions-1', 'taktik-1', 'taktik-2', opponents);
   assert.deepEqual(again.changedOrders, cmp.changedOrders, 'comparison is deterministic');
 });

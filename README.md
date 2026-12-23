@@ -110,7 +110,7 @@ duel from the seed to prove reproducibility.
 ## Tests
 
 ```sh
-node --test tests/        # or: node tests/botarena.test.mjs
+node --test tests/botarena.test.mjs tests/packaging.test.mjs
 ```
 
 Covers: 30-order generation ranges, bid validity rules, two-leg seat swap,

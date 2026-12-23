@@ -304,6 +304,7 @@ function myBot(state) {
     $('arena-back').disabled = arena.step <= 0;
     $('arena-fwd').disabled = arena.step >= 60;
     $('arena-play').textContent = arena.timer ? '⏸ Pause' : '▶ Play';
+    $('arena-result').textContent = arena.step >= 60 ? resultText(arena.log) : '';
   }
   function arenaStop() { if (arena.timer) { clearInterval(arena.timer); arena.timer = null; } }
   function arenaNew() {
@@ -313,7 +314,6 @@ function myBot(state) {
     arena.log = BA.playDuel(seed, a, b); arena.step = 0;
     $('arena-seed-show').textContent = arena.log.seed;
     $('arena-hash').textContent = arena.log.hash;
-    $('arena-result').textContent = resultText(arena.log);
     arenaRender();
   }
   $('arena-new').addEventListener('click', arenaNew);
@@ -391,12 +391,12 @@ function myBot(state) {
       '<table><tr><th>Version</th><th>W</th><th>D</th><th>L</th><th>Points</th><th>Score for</th><th>Score against</th></tr>' +
       summaryRow(label(x) + ' (X)', cmp.x) + summaryRow(label(y) + ' (Y)', cmp.y) + '</table>' +
       '<p>Difference (Y − X): league points ' + diff(dPoints) + ' · total score ' + diff(dScore) + '</p>';
-    html += '<h3>Orders where the result changed (' + cmp.changedOrders.length + ')</h3>';
-    if (!cmp.changedOrders.length) html += '<p class="small">No order changed outcome or profit between the two versions.</p>';
+    html += '<h3>Orders where a bid, outcome, or profit changed (' + cmp.changedOrders.length + ')</h3>';
+    if (!cmp.changedOrders.length) html += '<p class="small">No order changed its bid, outcome, or profit.</p>';
     else {
       html += '<table><tr><th>Opponent</th><th>Leg</th><th>Order</th><th>Size / cap</th>' +
         '<th>X bid → outcome</th><th>Y bid → outcome</th></tr>';
-      cmp.changedOrders.slice(0, 40).forEach(function (c) {
+      cmp.changedOrders.forEach(function (c) {
         html += '<tr><td>' + esc(label(c.opponent)) + '</td><td>' + c.leg + '</td><td>' + (c.index + 1) +
           '</td><td>' + c.order.size + ' / ' + c.order.cap + '</td><td>' +
           (c.xBid === null ? 'pass' : c.xBid) + ' → ' + c.xOutcome + (c.xProfit ? ' (+' + c.xProfit + ')' : '') +
@@ -404,7 +404,6 @@ function myBot(state) {
           (c.yProfit ? ' (+' + c.yProfit + ')' : '') + '</td></tr>';
       });
       html += '</table>';
-      if (cmp.changedOrders.length > 40) html += '<p class="small">Showing first 40 of ' + cmp.changedOrders.length + ' changed orders.</p>';
     }
     $('ver-out').innerHTML = html;
   }
@@ -460,12 +459,18 @@ function myBot(state) {
           index.html?screen=leaderboard
           index.html?screen=versions&seed=versions-1            */
   var params = new URLSearchParams(location.search);
-  if (params.get('seed')) { $('arena-seed').value = params.get('seed'); $('replay-seed').value = params.get('seed'); }
+  var screen = params.get('screen') || 'arena';
+  var seed = params.get('seed');
+  if (seed) {
+    if (screen === 'versions') $('ver-seed').value = seed;
+    else if (screen === 'leaderboard') $('league-seed').value = seed;
+    else { $('arena-seed').value = seed; $('replay-seed').value = seed; }
+  }
   arenaNew(); replayOpen(); leagueRun(); verRun();
   var step = parseInt(params.get('step') || '', 10);
   if (!isNaN(step)) { arena.step = Math.max(0, Math.min(60, step)); arenaRender();
                      replay.step = Math.max(0, Math.min(60, step)); replayRender(); }
-  if (params.get('screen')) showScreen(params.get('screen'));
+  if (['arena', 'replay', 'leaderboard', 'versions', 'developer'].indexOf(screen) !== -1) showScreen(screen);
 })();
 </script>
 </body>
