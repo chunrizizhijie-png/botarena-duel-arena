@@ -59,7 +59,12 @@
   p,li{line-height:1.6;color:#d8dcf7}
   .small{font-size:13.5px;color:var(--muted)}
   .diff-up{color:var(--good);font-weight:700}.diff-down{color:var(--bad);font-weight:700}
-  @media(max-width:720px){.versus{grid-template-columns:1fr}.vs{text-align:center}main,header,nav{padding-left:16px;padding-right:16px}.meta b{font-size:22px;word-break:break-all}.meta.huge b{font-size:30px}table{display:block;overflow-x:auto}}
+  @media(max-width:720px){.versus{grid-template-columns:1fr}.vs{text-align:center}main,header,nav{padding-left:16px;padding-right:16px}.meta>span{max-width:100%;min-width:0;overflow-wrap:anywhere}
+    .meta b,.meta.huge b{font-size:clamp(16px,5vw,24px);padding:2px 5px;overflow-wrap:anywhere}
+    #league-table,#ver-out,#bot-list{max-width:100%;overflow-x:auto}
+    .controls label,.controls input[type=file]{min-width:0;max-width:100%}
+    .controls label{flex-wrap:wrap}
+  }
 </style>
 </head>
 <body>
@@ -95,7 +100,7 @@
         <button class="ghost" id="arena-back">⏮ Step back</button>
         <button class="act" id="arena-play">▶ Play</button>
         <button class="ghost" id="arena-fwd">Step forward ⏭</button>
-        <input type="range" id="arena-slider" min="0" max="60" value="0">
+        <input type="range" id="arena-slider" aria-label="Arena order" min="0" max="60" value="0">
         <span class="progress" id="arena-progress"></span>
       </div>
       <p class="small">Each bot starts a leg with 24 capacity. A bid must be an integer above cost (3 points per capacity unit), at most the price cap, and fit in remaining capacity. Lowest valid bid wins; ties go to Seat A — and leg 2 swaps seats, so each bot holds tie priority once. Winner scores bid − cost.</p>
@@ -120,7 +125,7 @@
       <div class="controls">
         <button class="ghost" id="replay-back">⏮ Previous order</button>
         <button class="ghost" id="replay-fwd">Next order ⏭</button>
-        <input type="range" id="replay-slider" min="0" max="60" value="0">
+        <input type="range" id="replay-slider" aria-label="Replay order" min="0" max="60" value="0">
         <span class="progress" id="replay-progress"></span>
       </div>
       <p class="small">Step through all 60 orders (30 per leg). Every order explains why it was won, lost, or left unfilled. Same seed + same bots always reproduce the identical log and hash.</p>
@@ -205,6 +210,8 @@ function myBot(state) {
   /* tabs */
   var tabs = document.querySelectorAll('#tabs button');
   function showScreen(name) {
+    // A paused duel can be resumed explicitly when its viewer returns.
+    if (name !== 'arena' && arena && arena.timer) { arenaStop(); arenaRender(); }
     tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.screen === name); });
     document.querySelectorAll('section.screen').forEach(function (s) {
       s.classList.toggle('active', s.id === 'screen-' + name);
@@ -308,9 +315,9 @@ function myBot(state) {
   }
   function arenaStop() { if (arena.timer) { clearInterval(arena.timer); arena.timer = null; } }
   function arenaNew() {
-    arenaStop();
     var a = $('arena-a').value, b = $('arena-b').value, seed = $('arena-seed').value || 'arena-7';
     if (a === b) { alert('Pick two different bots.'); return; }
+    arenaStop();
     arena.log = BA.playDuel(seed, a, b); arena.step = 0;
     $('arena-seed-show').textContent = arena.log.seed;
     $('arena-hash').textContent = arena.log.hash;
@@ -434,16 +441,18 @@ function myBot(state) {
       var log = JSON.parse(text);
       var check = BA.verifyLog(log);
       if (!check.ok) {
-        $('import-status').textContent = 'Import rejected: hash mismatch (log says ' +
-          (check.claimed || 'none') + ', content hashes to ' + (check.actual || '?') + ').';
+        $('import-status').textContent = 'Import rejected: ' + (check.error || 'the stored log checksum does not match its contents') + '.';
         return;
       }
-      // Re-derive from seed+bots to prove the log is reproducible.
+      // Checksums detect ordinary file changes; reconstruct the authoritative
+      // state with this build's bots before replacing the active replay.
       var fresh = BA.playDuel(log.seed, log.botA, log.botB);
-      $('import-status').textContent = 'Verified ✓ hash ' + log.hash +
-        (fresh.hash === log.hash ? ' and re-simulation from the seed reproduces it exactly.' : ' (note: re-simulation differs — different bot versions?)') +
-        ' Loaded into Replay.';
-      replayLoad(log, 0);
+      if (fresh.hash !== log.hash) {
+        $('import-status').textContent = 'Import rejected: the installed bot versions cannot reproduce this log. Current replay unchanged.';
+        return;
+      }
+      replayLoad(fresh, 0);
+      $('import-status').textContent = 'Verified: re-simulation exactly reproduces hash ' + fresh.hash + '. Loaded into Replay.';
       showScreen('replay');
     } catch (e) {
       $('import-status').textContent = 'Import failed: ' + e.message;

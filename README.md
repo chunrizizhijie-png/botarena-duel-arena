@@ -120,7 +120,7 @@ comparison on identical seeds.
 
 ## Packaging (`main.ts`)
 
-`main.ts` (Node 22, standard library only) follows the make.fun kit
+`main.ts` (Node 22.18+ or Node 24, standard library only) follows the make.fun kit
 contract: it copies `game/` and `screenshots/` into `/output` and writes
 `/output/dossier.json` with `buildDossier` from the vendored
 `vendor/makefun-game.ts` (unchanged). The dossier is generated from the

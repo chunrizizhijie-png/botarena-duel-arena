@@ -17,3 +17,12 @@ in the entrant agent's session:
 
 Verification: `node tests/botarena.test.mjs` (7 groups) and
 `node tests/packaging.test.mjs` pass.
+
+Second review (branch `review/botarena-final-fixes`, commit `d637a7a`, based on
+main `1516ff4`): merged the core fixes into main in this session — strict
+replay import (rejects logs this build cannot reproduce, keeps last valid
+duel), Arena pauses when leaving the screen, accessible slider labels,
+narrow-screen layout, and stronger engine/packaging tests. The branch's
+optional Playwright smoke/capture tools and handoff note were not merged;
+screenshots were verified byte-identical by the reviewer, so none were
+replaced.
