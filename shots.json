@@ -1,0 +1,6 @@
+[
+  { "name": "01-live-duel.png", "query": "?screen=arena&seed=arena-7&step=12" },
+  { "name": "02-replay.png", "query": "?screen=replay&seed=arena-7&step=12" },
+  { "name": "03-leaderboard.png", "query": "?screen=leaderboard" },
+  { "name": "04-version-comparison.png", "query": "?screen=versions&seed=versions-1" }
+]
