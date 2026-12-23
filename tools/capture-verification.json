@@ -1,0 +1,66 @@
+{
+  "browser": "159.0.8154.113",
+  "contextOffline": true,
+  "images": [
+    {
+      "name": "01-live-duel.png",
+      "screen": "arena",
+      "query": "?screen=arena&seed=arena-7&step=12",
+      "seed": "arena-7",
+      "hash": "c28efb5a4b8f78de",
+      "step": 12,
+      "width": 1280,
+      "height": 800,
+      "bytes": 122326,
+      "requestSchemes": [
+        "file",
+        "file"
+      ],
+      "pageErrors": []
+    },
+    {
+      "name": "02-replay.png",
+      "screen": "replay",
+      "query": "?screen=replay&seed=arena-7&step=12",
+      "seed": "arena-7",
+      "hash": "c28efb5a4b8f78de",
+      "step": 12,
+      "width": 1280,
+      "height": 800,
+      "bytes": 124841,
+      "requestSchemes": [
+        "file",
+        "file"
+      ],
+      "pageErrors": []
+    },
+    {
+      "name": "03-leaderboard.png",
+      "screen": "leaderboard",
+      "query": "?screen=leaderboard",
+      "tableRows": 6,
+      "width": 1280,
+      "height": 800,
+      "bytes": 93544,
+      "requestSchemes": [
+        "file",
+        "file"
+      ],
+      "pageErrors": []
+    },
+    {
+      "name": "04-version-comparison.png",
+      "screen": "versions",
+      "query": "?screen=versions&seed=versions-1",
+      "tableRows": 98,
+      "width": 1280,
+      "height": 800,
+      "bytes": 83299,
+      "requestSchemes": [
+        "file",
+        "file"
+      ],
+      "pageErrors": []
+    }
+  ]
+}

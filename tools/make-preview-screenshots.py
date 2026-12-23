@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Render preview images for screenshots/ from real engine data.
+"""Render non-submission preview images in previews/ from real engine data.
 
 The build environment has no Chromium/Playwright, so these are locally
 rendered previews that mirror the app UI and use genuine duel data
 (seed/hash/scores come from game/botarena-core.js via Node).
-Before submitting, replace them with real desktop-Chrome screenshots
-using the deep links in screenshots/README.txt.
+These are not submission screenshots. Real captures are generated separately
+by tools/capture-real-screenshots.py using shots.json.
 """
 import json
 import subprocess
@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "screenshots"
+OUT = ROOT / "previews"
 OUT.mkdir(exist_ok=True)
 
 node_code = """

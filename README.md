@@ -120,7 +120,7 @@ comparison on identical seeds.
 
 ## Packaging (`main.ts`)
 
-`main.ts` (Node 22, standard library only) follows the make.fun kit
+`main.ts` (Node 22.18+ or later, standard library only) follows the make.fun kit
 contract: it copies `game/` and `screenshots/` into `/output` and writes
 `/output/dossier.json` with `buildDossier` from the vendored
 `vendor/makefun-game.ts` (unchanged). The dossier is generated from the
@@ -134,6 +134,17 @@ Screenshots (3–4 PNG/JPEG, first by name is the cover, each ≤256 KiB,
 long side ≤1280, short side ≥480) must be real captures of the running
 app; `shots.json` lists the deep link for each of the four screens. Serve the app locally with `node serve.ts`
 (http://localhost:8080), or open `game/index.html` from disk.
+
+Real screenshot reproduction (optional developer tooling; no runtime dependency):
+
+```sh
+python tools/capture-real-screenshots.py --repo . --out /path/to/staging --chrome /path/to/chrome
+```
+
+Requires Python Playwright and installed desktop Chrome. Copy only the four PNGs
+from staging into `screenshots/`. Capture metadata is in
+`tools/capture-verification.json`. The legacy Pillow mockup script outputs to
+`previews/`, never to submission screenshots.
 
 ## License
 
